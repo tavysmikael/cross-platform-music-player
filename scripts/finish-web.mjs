@@ -1,0 +1,7 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+async function files(path){const entries=await readdir(path,{withFileTypes:true});let result=[];for(const e of entries){const p=join(path,e.name);result.push(...(e.isDirectory()?await files(p):[p]));}return result;}
+const assets=(await files('dist')).filter(p=>!p.endsWith('.map')&&!p.endsWith('sw.js')&&!p.includes('/audio/')).map(p=>'/'+p.slice(5));
+const version=Date.now();
+await writeFile('dist/sw.js',`const CACHE='entrefaixas-${version}';const ASSETS=${JSON.stringify(assets)};self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('entrefaixas-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(hit=>hit||(e.request.mode==='navigate'?caches.match('/index.html'):Response.error()))))});`);
+const html=await readFile('dist/index.html','utf8');await writeFile('dist/index.html',html.replace('<html', '<html lang="pt-BR"').replace('</head>', '<link rel="stylesheet" href="/accessibility.css"/></head>').replace('</body>',`<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')</script></body>`));
