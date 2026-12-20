@@ -1,0 +1,21 @@
+# Verificações e limitações
+
+| Superfície | Evidência |
+| --- | --- |
+| Web / Chromium | Reprodução de stream remoto validada no protótipo; suíte Playwright cobre reprodução, seletor de arquivo, playlist mista, download, fechamento da aba e reabertura offline, interface estreita, teclado e podcast com feed de teste HTTPS. |
+| Android | Exportação do bundle Hermes executada. Build instalável e execução não validados: ADB sem dispositivo/emulador e runtime Java indisponível. |
+| iOS | Exportação do bundle Hermes executada. Build instalável e execução não validados: Xcode incompleto e `simctl` indisponível. |
+| Supabase local | Migração aplicada em Docker; confirmação pelo link do Mailpit, login por senha e RLS entre dois usuários contra PostgreSQL real. |
+| Google e Apple | Fluxos configuráveis; desativados por padrão em todas as plataformas. Faltam credenciais de projeto e, no mobile, ambiente de execução. |
+| GitHub | Repositório inicialmente vazio, sem histórico ou branch-base publicada. Sem sessão autenticada no GitHub CLI neste ambiente. |
+
+## Limites de aceite
+
+- Os controles do sistema, importação de arquivos e reprodução em segundo plano ainda precisam de teste em hardware/simulador nativo; exportação Metro não equivale a teste nativo.
+- A suíte web usa um feed controlado com resposta HTTP Range para mídia, não pressupõe que feeds de terceiros exponham CORS.
+- O progresso salva periodicamente e na pausa/troca; um encerramento abrupto pode perder os últimos segundos. Sem suporte nativo validado para temporizador com app suspenso.
+- A sincronização envia snapshots e resolve conflitos pela última gravação, não por mesclagem individual. Atualizações remotas podem ser buscadas na área Conta. O fluxo de dois dispositivos e OAuth não foi validado ponta a ponta.
+- A tela usa pt-BR; parte das mensagens ainda está nos componentes. A checagem visual e o teste de teclado não constituem auditoria completa de acessibilidade.
+- O fluxo web sem rede depende do service worker da exportação de produção e de dados da mesma origem que o site já visitado. Espaço insuficiente e remoção de dados pelo navegador podem invalidar a disponibilidade.
+
+Capturas reais do Chromium: [biblioteca desktop](screenshots/web-library.png) e [conta em largura mobile](screenshots/web-mobile.png).
