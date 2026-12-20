@@ -105,14 +105,19 @@ export default function Home() {
  async function task(action:()=>Promise<void>) { setBusy(true); try {await action();} catch(e) {setMessage(e instanceof Error?e.message:String(e));} finally {setBusy(false);} }
  async function importFile() {
   await task(async()=> {
-   const result = await DocumentPicker.getDocumentAsync({type:'audio/*',copyToCacheDirectory:true,multiple:true}); if(result.canceled) return;
+   // Android grants access to the selected content URI. In Expo Go its picker
+   // cache is outside the app-scoped FileSystem directory.
+   const result = await DocumentPicker.getDocumentAsync({
+    type:'audio/*',copyToCacheDirectory:Platform.OS !== 'android',multiple:true,
+   });
+   if(result.canceled) return;
    for(const asset of result.assets) {
     if(asset.mimeType && !asset.mimeType.startsWith('audio/')) throw new Error('Selecione um arquivo de áudio compatível.');
     // Content hash catches renamed duplicates. File bytes never leave this device.
     const bytes=await readBytes(asset.uri);
     const digest=await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,new Uint8Array(bytes).buffer);const id=`local:${Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}`;
-    if(libraryRef.current.media.some(m=>m.id===id)) {if(!await resolveFile(id)){await storeFile(id,asset.uri);update(l=>({...l,media:l.media.map(m=>m.id===id?{...m,localKey:id,download:'complete'}:m)}));setAccessible(a=>({...a,[id]:true}));setMessage('Arquivo restaurado neste dispositivo.');}else setMessage('Este arquivo já está na biblioteca.');continue;}
-    const size=await storeFile(id,asset.uri); const tags=await readMetadata(bytes);
+    if(libraryRef.current.media.some(m=>m.id===id)) {if(!await resolveFile(id)){await storeFile(id,asset.uri,bytes);update(l=>({...l,media:l.media.map(m=>m.id===id?{...m,localKey:id,download:'complete'}:m)}));setAccessible(a=>({...a,[id]:true}));setMessage('Arquivo restaurado neste dispositivo.');}else setMessage('Este arquivo já está na biblioteca.');continue;}
+    const size=await storeFile(id,asset.uri,bytes); const tags=await readMetadata(bytes);
     const item:Media={id,kind:'music',title:tags.title??asset.name.replace(/\.[^.]+$/,''),artist:tags.artist??'Artista desconhecido',album:tags.album??'Arquivos pessoais',uri:'',origin:'local',download:'complete',downloadable:false,localKey:id,size};
     update(l=>({...l,media:[...l.media,item]}));setAccessible(a=>({...a,[id]:true}));setMessage('Arquivo importado. Ele permanece apenas neste dispositivo.');
    }

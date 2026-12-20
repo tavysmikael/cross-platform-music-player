@@ -3,7 +3,7 @@
 | Superfície | Evidência |
 | --- | --- |
 | Web / Chromium | Reprodução de stream remoto validada no protótipo; suíte Playwright cobre reprodução, seletor de arquivo, playlist mista, download, fechamento da aba e reabertura offline, interface estreita, teclado e podcast com feed de teste HTTPS. |
-| Android | Exportação do bundle Hermes executada. Build instalável e execução não validados: ADB sem dispositivo/emulador e runtime Java indisponível. |
+| Android | Bundle Hermes exportado; a faixa de demonstração tocou até 0:24 no Expo Go em emulador API 35. O seletor nativo abriu, mas a importação ainda precisa ser revalidada após a correção: o emulador desconectou. Build próprio e controles de segundo plano não validados; falta JDK/SDK completo. |
 | iOS | Exportação do bundle Hermes executada. Build instalável e execução não validados: Xcode incompleto e `simctl` indisponível. |
 | Supabase local | Migração aplicada em Docker; confirmação pelo link do Mailpit, login por senha e RLS entre dois usuários contra PostgreSQL real. |
 | Google e Apple | Fluxos configuráveis; desativados por padrão em todas as plataformas. Faltam credenciais de projeto e, no mobile, ambiente de execução. |
@@ -11,7 +11,7 @@
 
 ## Limites de aceite
 
-- Os controles do sistema, importação de arquivos e reprodução em segundo plano ainda precisam de teste em hardware/simulador nativo; exportação Metro não equivale a teste nativo.
+- Os controles do sistema e a reprodução em segundo plano precisam de builds próprios. A importação precisa de nova execução Android e validação iOS; exportação Metro não equivale a teste nativo.
 - A suíte web usa um feed controlado com resposta HTTP Range para mídia, não pressupõe que feeds de terceiros exponham CORS.
 - O progresso salva periodicamente e na pausa/troca; um encerramento abrupto pode perder os últimos segundos. Sem suporte nativo validado para temporizador com app suspenso.
 - A sincronização envia snapshots e resolve conflitos pela última gravação, não por mesclagem individual. Atualizações remotas podem ser buscadas na área Conta. A sincronização de favorito e playlist foi validada entre dois perfis Chromium, após reabertura offline; sincronização em dispositivos nativos e OAuth ainda não foram validados.
