@@ -19,6 +19,14 @@ Para testar a versão web que reabre sem rede, use `npm run build` e `npm run pr
 | Android | `npm run android` | Expo Go compatível ou emulador/dispositivo com Android SDK; para validar o plugin de segundo plano, use `npx expo run:android` com JDK e SDK configurados |
 | iOS | `npm run ios` | macOS com Xcode e runtime de simulador, ou dispositivo com Expo Go compatível; para validar os recursos de segundo plano, use `npx expo run:ios`, respeitando os requisitos de assinatura para dispositivos físicos |
 
+Se o terminal estiver apontando apenas para as Command Line Tools, selecione o Xcode completo para a sessão antes do build:
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+xcrun simctl list devices available
+npx expo run:ios --device
+```
+
 ### Contas locais
 
 1. Ligue o Docker e rode `npm run supabase:start`. A CLI aplica migrações e seed automaticamente.
