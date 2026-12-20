@@ -62,3 +62,20 @@ test('podcast resume, licensed download and separate music queue',async({page,co
  await page.getByRole('button',{name:'Ver fila musical',exact:true}).click();await expect(page.getByText(/1\. Entre luzes$/)).toBeVisible();await expect(page.getByText('2. Uma pausa',{exact:true})).toHaveCount(0);
  await context.setOffline(true);await page.getByRole('button',{name:'Ouvir Uma pausa',exact:true}).click();await expect(page.getByRole('button',{name:'Pausar',exact:true})).toBeVisible();
 });
+
+test('a completed music track starts from zero after reload', async ({page}) => {
+ await page.goto('/');
+ const demo=page.getByRole('button',{name:'Ouvir demonstração ↗',exact:true});
+ await demo.click();
+ const player=page.getByRole('button',{name:'Expandir player'});
+ await expect(player).toContainText('/ 0:24');
+ await player.click();
+ await page.getByRole('textbox',{name:'Posição em segundos'}).fill('23');
+ await page.getByRole('button',{name:'Ir para posição',exact:true}).click();
+ await expect(player).toContainText('0:24 / 0:24');
+ await expect(page.getByRole('button',{name:'Reproduzir',exact:true})).toBeVisible();
+ await page.reload();
+ await demo.click();
+ await expect(player).toContainText(/0:0[0-4] \/ 0:24/);
+ await expect(page.getByRole('button',{name:'Pausar',exact:true})).toBeVisible();
+});

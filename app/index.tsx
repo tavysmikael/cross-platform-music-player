@@ -137,7 +137,7 @@ export default function Home() {
  function start(item:Media) {
   if(item.kind==='music') {
    const index=library.musicQueue.indexOf(item.id);
-   update(l=>({...l,musicQueue:index<0?[...l.musicQueue,item.id]:l.musicQueue,musicIndex:index<0?l.musicQueue.length:index}));
+   update(l=>({...l,musicQueue:index<0?[...l.musicQueue,item.id]:l.musicQueue,musicIndex:index<0?l.musicQueue.length:index,musicPosition:l.musicQueue[l.musicIndex]===item.id?l.musicPosition:0}));
   }
   void playback.play(item,item.kind==='music' && library.musicQueue[library.musicIndex]===item.id?library.musicPosition:undefined);
  }

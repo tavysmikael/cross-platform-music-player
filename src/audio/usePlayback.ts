@@ -11,7 +11,11 @@ export function usePlayback(library: Library, update: (fn: (l: Library) => Libra
  function snapshot() {
   const item = currentRef.current; if (!item) return;
   const seconds = player.currentTime; const duration = player.duration;
-  update(l => item.kind === 'podcast' ? { ...l, progress: { ...l.progress, [item.id]: {seconds, duration, updatedAt: new Date().toISOString()} } } : { ...l, musicPosition: seconds });
+  update(l => {
+   if(item.kind === 'podcast') return {...l, progress:{...l.progress,[item.id]:{seconds,duration,updatedAt:new Date().toISOString()}}};
+   if(l.musicQueue[l.musicIndex] !== item.id) return l;
+   return {...l,musicPosition:duration>0 && seconds>=duration ? 0 : seconds};
+  });
  }
  async function play(item: Media, position?: number) {
   snapshot(); player.pause(); const request = ++token.current;
@@ -34,7 +38,7 @@ export function usePlayback(library: Library, update: (fn: (l: Library) => Libra
   const index = shuffle ? Math.floor(Math.random() * library.musicQueue.length) : library.musicIndex + delta;
   if(index < 0 || index >= library.musicQueue.length) { player.pause(); return; }
   const item = library.media.find(m => m.id === library.musicQueue[index]);
-  if(item) { update(l => ({...l, musicIndex:index})); void play(item); }
+  if(item) { update(l => ({...l, musicIndex:index, musicPosition:0})); void play(item); }
  }
  useEffect(() => { if(status.didJustFinish){snapshot();if(currentRef.current?.kind==='podcast')player.pause();else if(!repeat)next();} }, [status.didJustFinish]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(() => { if(!current) return; const timer = setInterval(snapshot, 3000); return () => clearInterval(timer); }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
