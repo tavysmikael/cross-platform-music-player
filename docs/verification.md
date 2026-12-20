@@ -7,7 +7,7 @@
 | iOS | Exportação do bundle Hermes executada. Build instalável e execução não validados: Xcode incompleto e `simctl` indisponível. |
 | Supabase local | Migração aplicada em Docker; confirmação pelo link do Mailpit, login por senha e RLS entre dois usuários contra PostgreSQL real. |
 | Google e Apple | Fluxos configuráveis; desativados por padrão em todas as plataformas. Faltam credenciais de projeto e, no mobile, ambiente de execução. |
-| GitHub | Repositório inicialmente vazio, sem histórico ou branch-base publicada. Sem sessão autenticada no GitHub CLI neste ambiente. |
+| GitHub | Repositório inicialmente vazio. A base inicial e a branch de produto foram publicadas separadamente, com revisão no [PR #1](https://github.com/tavysmikael/cross-platform-music-player/pull/1). |
 
 ## Limites de aceite
 
