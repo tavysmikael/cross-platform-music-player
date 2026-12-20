@@ -41,3 +41,5 @@ jobs:
       - run: npm ci
       - run: npm run supabase:start > /tmp/entrefaixas-supabase.log 2>&1
       - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-local-sync.mjs

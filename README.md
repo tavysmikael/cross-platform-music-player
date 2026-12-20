@@ -69,6 +69,9 @@ npm run build
 npx playwright install chromium
 npm run test:e2e
 npm run test:integration
+node scripts/test-local-sync.mjs
 ```
+
+O último comando exige Supabase local em execução e Chromium instalado. Ele compila a Web apontando para o banco local e verifica que um favorito e uma playlist criados offline chegam a um segundo perfil do navegador após reabrir e reconectar. Rode `npm run build` novamente para restaurar a exportação com a configuração normal do seu ambiente.
 
 Consulte [verificações e limitações](docs/verification.md) para separar exportação de bundle, execução no navegador, teste de banco e validação em dispositivos.

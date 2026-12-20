@@ -12,7 +12,7 @@ import { usePlayback } from '../src/audio/usePlayback';
 import { readMetadata } from '../src/storage/metadata';
 import { fetchFeed } from '../src/podcasts/rss';
 import { oauth, redirectTo, supabase } from '../src/auth/client';
-import { emptyPrivate, loadPrivate, removePrivate } from '../src/storage/private';
+import { emptyPrivate, loadAcknowledged, loadPrivate, removePrivate, saveAcknowledged } from '../src/storage/private';
 import { readAccount, writeAccount } from '../src/auth/sync';
 
 type Area = 'Músicas' | 'Podcasts' | 'Biblioteca' | 'Offline' | 'Conta';
@@ -34,6 +34,7 @@ export default function Home() {
  const [origin,setOrigin] = useState('Todas');const [seek,setSeek]=useState('');
  const owner=useRef<string|null>(null);const accountLoading=useRef(false);const authGeneration=useRef(0);const [accountVersion,setAccountVersion]=useState(0);
  const syncedSnapshot=useRef('');
+ const syncing=useRef(false);
  const update = useCallback((fn:(l:Library)=>Library) => setLibrary(l => { const result = fn(l); libraryRef.current=result; return result; }),[]);
  const playback = usePlayback(library,update,setMessage);
  useEffect(() => { void loadLibrary().then(async l => {
@@ -63,9 +64,18 @@ export default function Home() {
    // Leave the auth callback before calling APIs: Supabase serializes auth with a lock.
    setTimeout(()=>{void (async()=>{
     let privateData=await loadPrivate(next);
-    if(next&&!privateData){try{privateData=await readAccount();}catch{setMessage('Sem conexão com a conta. Seus dados locais continuam disponíveis.');}}
+    let acknowledged=next ? await loadAcknowledged(next) : null;
+    if(next && (!privateData || acknowledged===null || JSON.stringify(privateData)===acknowledged)){
+     try{
+      privateData=await readAccount();
+      acknowledged=JSON.stringify(privateData);
+      if(generation===authGeneration.current)await saveAcknowledged(next,acknowledged);
+     }catch{
+      if(generation===authGeneration.current)setMessage('Sem conexão com a conta. Seus dados locais continuam disponíveis.');
+     }
+    }
     if(generation!==authGeneration.current)return;
-    syncedSnapshot.current=JSON.stringify(privateData??emptyPrivate);
+    syncedSnapshot.current=acknowledged??JSON.stringify(privateData??emptyPrivate);
     update(l=>({...l,...(privateData??emptyPrivate)}));accountLoading.current=false;setAccountVersion(v=>v+1);
    })().catch(()=>{if(generation===authGeneration.current){accountLoading.current=false;setMessage('Não foi possível carregar os dados desta conta.');}});},0);
   }); return ()=>data.subscription.unsubscribe();
@@ -74,16 +84,20 @@ export default function Home() {
   if(!user||accountLoading.current||!online)return;
   let cancelled=false;
   const sync=()=>{
-   if(cancelled||owner.current!==user||accountLoading.current)return;
+   if(cancelled||owner.current!==user||accountLoading.current||syncing.current)return;
    const {favorites,playlists,progress}=libraryRef.current;
    const data={favorites,playlists,progress};
    const snapshot=JSON.stringify(data);
    if(syncedSnapshot.current===snapshot)return;
-   void writeAccount(data,user).then(()=>{
-    if(owner.current===user)syncedSnapshot.current=snapshot;
+   syncing.current=true;
+   void writeAccount(data,user).then(async()=>{
+    if(owner.current===user){
+     await saveAcknowledged(user,snapshot);
+     if(owner.current===user)syncedSnapshot.current=snapshot;
+    }
    }).catch(()=>{
     if(!cancelled)setMessage('Sincronização pendente. Nova tentativa automática em até 30 segundos.');
-   });
+   }).finally(()=>{syncing.current=false;});
   };
   const debounce=setTimeout(sync,1500);const retry=setInterval(sync,30000);
   return()=>{cancelled=true;clearTimeout(debounce);clearInterval(retry);};

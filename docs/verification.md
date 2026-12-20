@@ -14,7 +14,7 @@
 - Os controles do sistema, importação de arquivos e reprodução em segundo plano ainda precisam de teste em hardware/simulador nativo; exportação Metro não equivale a teste nativo.
 - A suíte web usa um feed controlado com resposta HTTP Range para mídia, não pressupõe que feeds de terceiros exponham CORS.
 - O progresso salva periodicamente e na pausa/troca; um encerramento abrupto pode perder os últimos segundos. Sem suporte nativo validado para temporizador com app suspenso.
-- A sincronização envia snapshots e resolve conflitos pela última gravação, não por mesclagem individual. Atualizações remotas podem ser buscadas na área Conta. O fluxo de dois dispositivos e OAuth não foi validado ponta a ponta.
+- A sincronização envia snapshots e resolve conflitos pela última gravação, não por mesclagem individual. Atualizações remotas podem ser buscadas na área Conta. A sincronização de favorito e playlist foi validada entre dois perfis Chromium, após reabertura offline; sincronização em dispositivos nativos e OAuth ainda não foram validados.
 - A tela usa pt-BR; parte das mensagens ainda está nos componentes. A checagem visual e o teste de teclado não constituem auditoria completa de acessibilidade.
 - O fluxo web sem rede depende do service worker da exportação de produção e de dados da mesma origem que o site já visitado. Espaço insuficiente e remoção de dados pelo navegador podem invalidar a disponibilidade.
 
