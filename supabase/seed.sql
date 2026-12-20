@@ -1,0 +1,2 @@
+-- Demonstration audio is public application data, not private account data.
+-- Do not create production users or embed passwords here. Integration tests create disposable users.

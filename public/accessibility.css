@@ -1,0 +1,2 @@
+:focus-visible { outline: 3px solid #d6ed98 !important; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
