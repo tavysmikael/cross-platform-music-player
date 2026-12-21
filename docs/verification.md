@@ -24,6 +24,8 @@ Capturas reais do Chromium: [biblioteca desktop](screenshots/web-library.png) e 
 
 ## Aceite manual final
 
+Para preparar os builds e executar cada cenário, siga o [guia de aceite final](aceite-final.md).
+
 Use um build próprio por plataforma e um WAV conhecido (por exemplo, [Entre luzes](../public/audio/entre-luzes.wav)). Anote o modelo, a versão do sistema, o commit e o resultado de cada cenário. Os checks automatizados não substituem esta matriz.
 
 | Cenário | Resultado esperado |
