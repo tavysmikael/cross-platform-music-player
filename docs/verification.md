@@ -21,3 +21,16 @@
 Capturas reais do Chromium: [biblioteca desktop](screenshots/web-library.png) e [conta em largura mobile](screenshots/web-mobile.png).
 
 [iOS: faixa ainda tocando após voltar ao app](screenshots/ios-background-resumed.png).
+
+## Aceite manual final
+
+Use um build próprio por plataforma e um WAV conhecido (por exemplo, [Entre luzes](../public/audio/entre-luzes.wav)). Anote o modelo, a versão do sistema, o commit e o resultado de cada cenário. Os checks automatizados não substituem esta matriz.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Importar e abrir o WAV, depois importar o mesmo arquivo com outro nome | Apenas uma faixa na biblioteca, com indicação de arquivo local; o player toca a faixa. |
+| Fechar, retirar a rede e reabrir | O WAV importado e uma mídia autorizada previamente baixada continuam tocando; uma faixa nunca baixada informa que precisa de conexão. |
+| Baixar episódio licenciado de um feed com URL/GUID longo | O download termina, aparece em Offline e continua acessível depois de reabrir sem rede. |
+| Reproduzir e bloquear a tela em build próprio | O relógio do player avança; título, pausa e retomada funcionam no controle do sistema. |
+| Alternar música → episódio → música | Nunca há dois áudios simultâneos; o episódio preserva a posição e a fila musical permanece separada. |
+| Validar Google e Apple com credenciais configuradas | Login, cancelamento e retorno pelo deep link funcionam em cada plataforma antes de habilitar as flags. |
