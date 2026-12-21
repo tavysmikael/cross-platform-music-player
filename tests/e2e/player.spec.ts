@@ -14,9 +14,16 @@ test('guest plays, imports, mixes a playlist, downloads and restarts offline',as
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Importar arquivo',exact:true}).click();await (await chooser).setFiles(resolve('public/audio/entre-luzes.wav'));
  await expect(page.getByText('entre-luzes',{exact:true})).toBeVisible();
  await page.getByRole('tab',{name:/Biblioteca/}).click();await page.getByRole('textbox',{name:'Nome da playlist'}).fill('Minha seleção');await page.getByRole('button',{name:'Criar playlist',exact:true}).click();await page.getByRole('button',{name:'Minha seleção · 0',exact:true}).click();
- await page.getByRole('button',{name:'Incluir na playlist',exact:true}).first().click();
+ await expect(page.getByRole('button',{name:'Ouvir Entre luzes',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Editar faixas da playlist',exact:true}).click();
+ await page.getByRole('button',{name:'Incluir na playlist',exact:true}).nth(1).click();
  await page.getByRole('button',{name:'Incluir na playlist',exact:true}).last().click();
  await expect(page.getByRole('button',{name:'Minha seleção · 2',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Concluir edição',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Ouvir Entre luzes',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Ouvir Horizonte em movimento',exact:true})).toBeVisible();
+ await expect(page.getByText('ONLINE AUTORIZADO · REQUER CONEXÃO',{exact:true})).toBeVisible();
+ await expect(page.getByText('ARQUIVO LOCAL · ↓ OFFLINE NESTE DISPOSITIVO',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Todas as faixas',exact:true}).click();
  await page.screenshot({path:'test-results/desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Ver fila musical',exact:true}).click();
@@ -26,6 +33,12 @@ test('guest plays, imports, mixes a playlist, downloads and restarts offline',as
  await page.close();await context.setOffline(true);page=await context.newPage();await page.goto('/');await expect(page.getByText('Entre no seu ritmo.')).toBeVisible();
  await page.getByRole('button',{name:'Ouvir demonstração ↗',exact:true}).click();await expect(page.getByRole('button',{name:'Pausar',exact:true})).toBeVisible();
  await page.getByRole('tab',{name:/Offline/}).click();await expect(page.getByText('ARQUIVO LOCAL · ↓ OFFLINE NESTE DISPOSITIVO',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:/Biblioteca/}).click();
+ await page.getByRole('button',{name:'Minha seleção · 2',exact:true}).click();
+ await page.getByRole('button',{name:'Ouvir Horizonte em movimento',exact:true}).click();
+ await expect(page.getByText(/Este áudio não está disponível offline neste dispositivo/)).toBeVisible();
+ await page.getByRole('button',{name:'Ouvir entre-luzes',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Pausar',exact:true})).toBeVisible();
 });
 test('mobile viewport, keyboard and account provider states',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.getByText('Entre no seu ritmo.')).toBeVisible();
